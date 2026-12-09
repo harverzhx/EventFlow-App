@@ -3,7 +3,7 @@ import { Colors, Radius } from '@/constants/theme';
 import { Feather } from '@expo/vector-icons';
 import { BlurTargetView } from 'expo-blur';
 import { router } from 'expo-router';
-import { useRef, useState } from 'react';
+import { type ComponentRef, useRef, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AuroraBackground } from '@/components/aurora-background';
 import { GlassSurface } from '@/components/glass-surface';
@@ -19,12 +19,18 @@ import styles from '@/styles/register-event.styles';
 import Animated,
   { FadeInDown } from 'react-native-reanimated';
 
+const ROLE_PARTICIPATION_TYPES: ('participant' | 'representative' | 'contestant')[] = [
+  'participant',
+  'representative',
+  'contestant',
+];
+
 export default function RegisterEventScreen() {
   useRouteGuard('/register-event');
   const { events } = useEvents();
   const { register, isRegistered, registrations } = useRegistrations();
   const { user } = useDemoSession();
-  const blurTarget = useRef<View>(null);
+  const blurTarget = useRef<ComponentRef<typeof View>>(null);
   const { contentWidth, inset } = useResponsive();
 
   const eventStats = computeEventStats(events, registrations);
@@ -32,6 +38,7 @@ export default function RegisterEventScreen() {
   const [selectedEvent, setSelectedEvent] = useState<string | null>(null);
   const [registered, setRegistered] = useState(false);
   const [duplicate, setDuplicate] = useState(false);
+  const [participationRole, setParticipationRole] = useState<'participant' | 'representative' | 'contestant'>('participant');
 
   function handleRegister() {
     if (!selectedEvent || !user) {
@@ -47,11 +54,11 @@ export default function RegisterEventScreen() {
       return;
     }
 
-    register(user.key, selectedEvent, user.name);
+    register(user.key, selectedEvent, user.name, participationRole);
     setRegistered(true);
     Alert.alert(
       'Registration complete',
-      'Your QR code is ready. Show it at the check-in table. (Prototype — in-memory only.)'
+      'Your QR code is ready. Show it at the check-in table.'
     );
   }
 
@@ -158,6 +165,32 @@ export default function RegisterEventScreen() {
 
           {selectedEvent ? (
             <Animated.View entering={FadeInDown.delay(240).duration(440)} style={styles.actions}>
+              <GlassSurface
+                style={styles.roleCard}
+                borderRadius={Radius.lg}
+                blurTarget={blurTarget}
+                intensity={40}
+                overlayColor="rgba(255, 255, 255, 0.7)"
+                tintColor="rgba(255, 255, 255, 0.7)">
+                <Text style={styles.roleLabel}>Participation role</Text>
+                <View style={styles.roleOptions}>
+                  {ROLE_PARTICIPATION_TYPES.map((value) => (
+                    <Pressable
+                      key={value}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Participate as ${value}`}
+                      style={[
+                        styles.roleChip,
+                        participationRole === value && styles.roleChipSelected,
+                      ]}
+                      onPress={() => setParticipationRole(value)}>
+                      <Text style={[styles.roleChipText, participationRole === value && styles.roleChipTextSelected]}>
+                        {value.charAt(0).toUpperCase() + value.slice(1)}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
+              </GlassSurface>
               <PrimaryButton
                 label={registered ? 'View My QR Code' : 'Register Now'}
                 icon={registered ? 'grid' : 'user-plus'}

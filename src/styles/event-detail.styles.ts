@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
     gap: Spacing.four,
   },
   dateBadge: {
-    width: 64,
+    width: 80,
     height: 64,
     borderRadius: Radius.md,
     alignItems: 'center',

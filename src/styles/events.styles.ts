@@ -49,20 +49,20 @@ const styles = StyleSheet.create({
     lineHeight: 16,
     fontWeight: '700',
     letterSpacing: 1.6,
-    color: 'rgba(255, 255, 255, 0.75)',
+    color: Colors.primary,
   },
   title: {
     fontFamily: Fonts.sans,
     fontSize: FontSize.xxl,
     lineHeight: 38,
     fontWeight: '700',
-    color: Colors.white,
+    color: 'rgba(6, 6, 6, 0.75)',
   },
   subtitle: {
     fontFamily: Fonts.sans,
     fontSize: FontSize.sm,
     lineHeight: 20,
-    color: 'rgba(255, 255, 255, 0.85)',
+    color: 'rgba(5, 5, 5, 0.85)',
   },
   section: {
     paddingHorizontal: Spacing.four,
@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
     padding: Spacing.three,
   },
   dateBadge: {
-    width: 48,
+    width: 64,
     height: 48,
     borderRadius: Radius.md,
     alignItems: 'center',

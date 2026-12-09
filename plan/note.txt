@@ -4,7 +4,7 @@ Click sa Comming event
 view all deatails for event
 profile edit ug updates
 logout
-PHASE 4 — PARTICIPANT (Marian Muite)
+PHASE 4 — PARTICIPANT (Marian Muit)
 mga kulang 
 view all deatails for event
 profile edit ug updates
@@ -24,7 +24,7 @@ Demo accounts:
 
 Admin: Dave Archie Magsayo
 Staff: John Harvy Baje
-Participant: Marian Muite
+Participant: Marian Muit
 Mark: [/] = trabaho | [X] = dili trabaho
 
 PHASE 1 — LOGIN
@@ -63,7 +63,7 @@ X 3.6 Duplicate check-in blocked (note dili ma  Duplicate check-in kay siya dili
 / 3.8 Participants opens (staff)
 / 3.9 /create-event blocked for staff
 / 3.10 Bottom nav: Home / Scan / Profile
- PHASE 4 — PARTICIPANT (Marian Muite)
+ PHASE 4 — PARTICIPANT (Marian Muit)
 / 4.1 Participant dashboard loads
 / 4.2 No admin tools for participant
 / 4.3 Register screen opens

@@ -1,6 +1,6 @@
 import { Colors } from '@/constants/theme';
 import { Feather } from '@expo/vector-icons';
-import { forwardRef, useState } from 'react';
+import { type ComponentRef, forwardRef, useState } from 'react';
 import { Pressable, Text, TextInput, View, type TextInputProps } from 'react-native';
 import Animated, { interpolate, interpolateColor, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import styles from '@/styles/form-field.styles';
@@ -12,7 +12,7 @@ type FormFieldProps = TextInputProps & {
   error?: string;
 };
 
-export const FormField = forwardRef<TextInput, FormFieldProps>(function FormField(
+export const FormField = forwardRef<ComponentRef<typeof TextInput>, FormFieldProps>(function FormField(
   { label, icon, error, secureTextEntry, style, ...rest },
   ref
 ) {

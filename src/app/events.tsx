@@ -3,7 +3,7 @@ import { Colors, Radius } from '@/constants/theme';
 import { Feather } from '@expo/vector-icons';
 import { BlurTargetView } from 'expo-blur';
 import { router } from 'expo-router';
-import { useRef } from 'react';
+import { type ComponentRef, useRef } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AnimatedPressable } from '@/components/animated-pressable';
 import { AuroraBackground } from '@/components/aurora-background';
@@ -25,7 +25,7 @@ export default function EventsScreen() {
   const { events } = useEvents();
   const { role } = useDemoSession();
   const { registrations } = useRegistrations();
-  const blurTarget = useRef<View>(null);
+  const blurTarget = useRef<ComponentRef<typeof View>>(null);
   const { contentWidth, inset } = useResponsive();
 
   const eventStats = computeEventStats(events, registrations);
@@ -105,7 +105,7 @@ export default function EventsScreen() {
                     isInteractive>
                     <View style={styles.dateBadge}>
                       <Text style={styles.dateDay}>{event.day}</Text>
-                      <Text style={styles.dateMonth}>{event.month}</Text>
+                      <Text style={styles.dateMonth}>{event.month} {event.year}</Text>
                     </View>
 
                     <View style={styles.eventInfo}>
@@ -116,7 +116,7 @@ export default function EventsScreen() {
                         {event.time} · {event.venue}
                       </Text>
                       <Text style={styles.eventMeta} numberOfLines={1}>
-                        {eventStats.get(event.key)?.registered ?? 0}/{event.capacity} registered
+                        {event.category} · {eventStats.get(event.key)?.registered ?? 0}/{event.capacity} registered
                       </Text>
                     </View>
 

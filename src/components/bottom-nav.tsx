@@ -1,7 +1,7 @@
-import { Text, View, type View as ViewType } from 'react-native';
+import { Text, View } from 'react-native';
 import { Colors, Radius } from '@/constants/theme';
 import { Feather } from '@expo/vector-icons';
-import { type RefObject } from 'react';
+import { type ComponentRef, type RefObject } from 'react';
 import { router } from 'expo-router';
 import { FadeInDown } from 'react-native-reanimated';
 import { AnimatedPressable } from '@/components/animated-pressable';
@@ -15,6 +15,22 @@ type NavItem = { key: string; label: string; icon: 'home' | 'calendar' | 'maximi
 
 /** Role-aware bottom navigation items (demo). */
 function navItemsForRole(role: UserRole | null): NavItem[] {
+  if (role === 'admin') {
+    return [
+      { key: 'home', label: 'Home', icon: 'home' },
+      { key: 'events', label: 'Events', icon: 'calendar' },
+      { key: 'profile', label: 'Profile', icon: 'user' },
+    ];
+  }
+
+  if (role === 'organizer') {
+    return [
+      { key: 'home', label: 'Home', icon: 'home' },
+      { key: 'events', label: 'Events', icon: 'calendar' },
+      { key: 'profile', label: 'Profile', icon: 'user' },
+    ];
+  }
+
   if (role === 'staff') {
     return [
       { key: 'home', label: 'Home', icon: 'home' },
@@ -24,7 +40,7 @@ function navItemsForRole(role: UserRole | null): NavItem[] {
     ];
   }
 
-  // admin and participant both browse events
+  // participant
   return [
     { key: 'home', label: 'Home', icon: 'home' },
     { key: 'events', label: 'Events', icon: 'calendar' },
@@ -34,7 +50,7 @@ function navItemsForRole(role: UserRole | null): NavItem[] {
 
 type BottomNavProps = {
   activeKey: string;
-  blurTargetRef: RefObject<ViewType | null>;
+  blurTargetRef: RefObject<ComponentRef<typeof View> | null>;
 };
 
 /** Floating glass bottom navigation; the active tab sits on a blue pill. */
@@ -69,8 +85,14 @@ export function BottomNav({ activeKey, blurTargetRef }: BottomNavProps) {
                     return;
                   }
 
+                  const targetRoute =
+                    role === 'organizer' ? '/organizer-dashboard'
+                    : role === 'staff' ? '/staff-dashboard'
+                    : role === 'participant' ? '/participant-dashboard'
+                    : '/dashboard';
+
                   if (item.key === 'home') {
-                    router.replace('/dashboard');
+                    router.replace(targetRoute);
                   } else if (item.key === 'events') {
                     router.push('/events');
                   } else if (item.key === 'scan') {

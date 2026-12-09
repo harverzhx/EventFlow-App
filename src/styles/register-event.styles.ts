@@ -175,6 +175,44 @@ const styles = StyleSheet.create({
     color: Colors.danger,
     textAlign: 'center',
   },
+  roleCard: {
+    marginBottom: Spacing.three,
+    padding: Spacing.three,
+    gap: Spacing.two,
+  },
+  roleLabel: {
+    fontFamily: Fonts.sans,
+    fontSize: FontSize.sm,
+    lineHeight: 20,
+    fontWeight: '600',
+    color: Colors.textMuted,
+  },
+  roleOptions: {
+    flexDirection: 'row',
+    gap: Spacing.two,
+    flexWrap: 'wrap',
+  },
+  roleChip: {
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.one,
+    borderRadius: Radius.pill,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  roleChipSelected: {
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
+  },
+  roleChipText: {
+    fontFamily: Fonts.sans,
+    fontSize: FontSize.sm,
+    lineHeight: 20,
+    color: Colors.textMuted,
+    fontWeight: '600',
+  },
+  roleChipTextSelected: {
+    color: Colors.white,
+  },
   spacer: {
     height: 120,
   },

@@ -3,14 +3,15 @@ import { Colors, Radius } from '@/constants/theme';
 import { Feather } from '@expo/vector-icons';
 import { BlurTargetView } from 'expo-blur';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useRef, useState } from 'react';
+import { type ComponentRef, useRef, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AuroraBackground } from '@/components/aurora-background';
 import { FormField } from '@/components/form-field';
 import { GlassSurface } from '@/components/glass-surface';
 import { PrimaryButton } from '@/components/primary-button';
 import { useEvents } from '@/context/events';
-import { CURRENT_USER } from '@/data/mock';
+import { useDemoSession } from '@/context/demo-session';
+import { canEditEvent } from '@/constants/permissions';
 import { useResponsive } from '@/hooks/use-responsive';
 import { useRouteGuard } from '@/hooks/use-route-guard';
 import styles from '@/styles/edit-event.styles';
@@ -22,10 +23,12 @@ export default function EditEventScreen() {
   useRouteGuard('/edit-event');
   const { eventKey } = useLocalSearchParams<{ eventKey: string }>();
   const { getEvent, updateEvent } = useEvents();
-  const blurTarget = useRef<View>(null);
+  const { user } = useDemoSession();
+  const blurTarget = useRef<ComponentRef<typeof View>>(null);
   const { contentWidth, inset } = useResponsive();
 
   const event = eventKey ? getEvent(eventKey) : undefined;
+  const canEdit = user ? canEditEvent(user, event) : false;
 
   const [title, setTitle] = useState(event?.title ?? '');
   const [date, setDate] = useState(event ? `${event.day} ${event.month}` : '');
@@ -70,14 +73,15 @@ export default function EditEventScreen() {
       venue: venue.trim(),
       description: description.trim(),
       capacity: capacityValue,
-      organizer: CURRENT_USER.name,
+      organizer: user?.name ?? event.organizer,
+      organizerId: event.organizerId,
     });
 
-    Alert.alert('Event updated', `"${title.trim()}" has been saved. (Prototype — in-memory only.)`);
+    Alert.alert('Event updated', `"${title.trim()}" has been saved.`);
     router.back();
   }
 
-  if (!event) {
+  if (!event || !canEdit) {
     return (
       <SafeAreaView style={styles.safeArea} edges={['top']}>
         <View style={[styles.root, { paddingHorizontal: inset }]}>

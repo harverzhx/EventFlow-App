@@ -1,16 +1,32 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import { MOCK_REGISTRATIONS, type MockRegistration } from '@/data/mock';
+import { api } from '@/lib/api';
 
 /**
- * In-memory registration store for the demo (no backend, no database).
+ * Registration + attendance store backed by the EventFlow API (`server/`).
  *
- * Seeded from the sample data; registrations and check-ins live only in
- * React state and reset on refresh. Nothing here is permanent — the
- * prototype must not imply that records are actually saved.
+ * Records are loaded from SQLite on mount and written back on every change, so
+ * registrations and check-ins survive a refresh. If the API is unreachable the
+ * provider keeps the in-memory sample data for an offline demo.
  */
 
-/** Builds the demo QR payload for a participant/event pair. */
+let keySequence = 0;
+
+function nextRegistrationKey(): string {
+  keySequence += 1;
+  return `r_${Date.now().toString(36)}${keySequence}`;
+}
+
+/** Builds the QR payload for a participant/event pair. */
 function qrFor(eventKey: string, userKey: string): string {
   return `EF-${eventKey.toUpperCase()}-${userKey.toUpperCase()}`;
 }
@@ -18,7 +34,12 @@ function qrFor(eventKey: string, userKey: string): string {
 type RegistrationsContextValue = {
   registrations: MockRegistration[];
   /** Registers a participant for an event; returns null when already registered. */
-  register: (userKey: string, eventKey: string, name: string) => MockRegistration | null;
+  register: (
+    userKey: string,
+    eventKey: string,
+    name: string,
+    participationRole?: 'participant' | 'representative' | 'contestant'
+  ) => MockRegistration | null;
   /** Marks a registration present; returns false when already checked in or unknown code. */
   markAttended: (qrCode: string) => boolean;
   findByQr: (qrCode: string) => MockRegistration | undefined;
@@ -39,9 +60,24 @@ const RegistrationsContext = createContext<RegistrationsContextValue>({
 
 export function RegistrationsProvider({ children }: { children: React.ReactNode }) {
   const [registrations, setRegistrations] = useState<MockRegistration[]>(MOCK_REGISTRATIONS);
+  const changedLocally = useRef(false);
+
+  useEffect(() => {
+    let active = true;
+
+    void api.getRegistrations().then((remote) => {
+      if (active && remote && !changedLocally.current) {
+        setRegistrations(remote);
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const register = useCallback<RegistrationsContextValue['register']>(
-    (userKey, eventKey, name) => {
+    (userKey, eventKey, name, participationRole = 'participant') => {
       const existing = registrations.find(
         (item) => item.userKey === userKey && item.eventKey === eventKey
       );
@@ -50,14 +86,19 @@ export function RegistrationsProvider({ children }: { children: React.ReactNode 
       }
 
       const created: MockRegistration = {
-        key: `r${Date.now()}`,
+        key: nextRegistrationKey(),
         eventKey,
         userKey,
         name,
         qrCode: qrFor(eventKey, userKey),
         attended: false,
+        status: 'pending',
+        participationRole,
       };
+
+      changedLocally.current = true;
       setRegistrations((prev) => [...prev, created]);
+      void api.createRegistration(created);
       return created;
     },
     [registrations]
@@ -68,9 +109,12 @@ export function RegistrationsProvider({ children }: { children: React.ReactNode 
     if (!target || target.attended) {
       return false;
     }
+
+    changedLocally.current = true;
     setRegistrations((prev) =>
       prev.map((item) => (item.qrCode === qrCode ? { ...item, attended: true } : item))
     );
+    void api.checkIn(qrCode);
     return true;
   }, [registrations]);
 

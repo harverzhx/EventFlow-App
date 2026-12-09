@@ -3,7 +3,7 @@ import { Colors, Radius } from '@/constants/theme';
 import { Feather } from '@expo/vector-icons';
 import { BlurTargetView } from 'expo-blur';
 import { router } from 'expo-router';
-import { useRef } from 'react';
+import { type ComponentRef, useRef } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AuroraBackground } from '@/components/aurora-background';
 import { GlassSurface } from '@/components/glass-surface';
@@ -23,7 +23,7 @@ export default function MyQrScreen() {
   const { user } = useDemoSession();
   const { registrationsForUser } = useRegistrations();
   const { events } = useEvents();
-  const blurTarget = useRef<View>(null);
+  const blurTarget = useRef<ComponentRef<typeof View>>(null);
   const { contentWidth, inset } = useResponsive();
 
   const myRegistration = user ? registrationsForUser(user.key)[0] : undefined;
@@ -71,6 +71,12 @@ export default function MyQrScreen() {
                 <View style={styles.qrInfo}>
                   <Text style={styles.qrCode}>{myRegistration.qrCode}</Text>
                   <Text style={styles.qrName}>{myRegistration.name}</Text>
+                  <Text style={styles.qrRole}>
+                    {myRegistration.participationRole ? myRegistration.participationRole.charAt(0).toUpperCase() + myRegistration.participationRole.slice(1) : 'Participant'}
+                  </Text>
+                  <Text style={styles.qrRole}>
+                    Status: {myRegistration.status.charAt(0).toUpperCase() + myRegistration.status.slice(1)}
+                  </Text>
                 </View>
 
                 {myEvent ? (

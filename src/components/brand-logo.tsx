@@ -1,8 +1,8 @@
-import { Text, View } from 'react-native';
+import styles from '@/styles/brand-logo.styles';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect } from 'react';
-import styles from '@/styles/brand-logo.styles';
+import { Text, View } from 'react-native';
 
 import Animated, {
   useAnimatedStyle,
@@ -48,7 +48,7 @@ export function BrandLogo({ size = 96, subtitle, animated = false }: BrandLogoPr
 
   const mark = (
     <Image
-      source={require('@/assets/brand/png/mark-512.png')}
+      source={require('@/assets/brand/png/Crowned-EventFlow-Neon-Emblem1.png')}
       style={{ width: size, height: size, borderRadius: size * 0.234 }}
       contentFit="contain"
     />

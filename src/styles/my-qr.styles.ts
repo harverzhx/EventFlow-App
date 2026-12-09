@@ -83,6 +83,13 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     color: Colors.textMuted,
   },
+  qrRole: {
+    fontFamily: Fonts.sans,
+    fontSize: FontSize.xs,
+    lineHeight: 18,
+    color: Colors.primary,
+    fontWeight: '600',
+  },
   eventPill: {
     flexDirection: 'row',
     alignItems: 'center',

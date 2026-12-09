@@ -3,11 +3,11 @@ import { createContext, useContext } from 'react';
 import type { MockUser, UserRole } from '@/data/mock';
 
 /**
- * Demo session state — frontend-only, in-memory, resets on refresh.
+ * Session state for the EventFlow demo build.
  *
- * This is NOT authentication. There is no backend, no database, and no
- * real identity verification. The selected role only controls which
- * demo screens are reachable in the UI.
+ * The signed-in user comes from the EventFlow API (`POST /api/auth/login`).
+ * When the API is unreachable the app falls back to the seeded demo accounts
+ * so the presentation still works offline.
  */
 
 export type DemoSession = {
@@ -22,39 +22,73 @@ export const DEMO_SESSION_INITIAL: DemoSession = {
   isDemo: true,
 };
 
-/** Mock accounts used by the demo role selector (clearly labeled as sample data). */
+/** Password shared by the seeded demo accounts in `server/src/db.js`. */
+export const DEMO_PASSWORD = 'eventflow123';
+
+/** Seeded demo accounts — also used as the offline fallback. */
 export const DEMO_ACCOUNTS: Record<UserRole, MockUser> = {
   admin: {
     key: 'u1',
     name: 'Dave Archie Magsayo',
+    firstName: 'Dave',
+    middleName: 'Archie',
+    lastName: 'Magsayo',
     email: 'dave.magsayo@jmsu.edu.ph',
     role: 'admin',
+    isCurrent: true,
+  },
+  organizer: {
+    key: 'u3',
+    name: 'Marian Muit',
+    firstName: 'Marian',
+    middleName: '',
+    lastName: 'Muit',
+    email: 'marian.muit@jmsu.edu.ph',
+    role: 'organizer',
     isCurrent: true,
   },
   staff: {
     key: 'u2',
     name: 'John Harvy Baje',
+    firstName: 'John',
+    middleName: 'Harvy',
+    lastName: 'Baje',
     email: 'harvy.baje@jmsu.edu.ph',
     role: 'staff',
     isCurrent: true,
   },
   participant: {
-    key: 'u3',
-    name: 'Marian Muite',
-    email: 'marian.muite@jmsu.edu.ph',
+    key: 'u5',
+    name: 'Bea Andilab',
+    firstName: 'Bea',
+    middleName: '',
+    lastName: 'Andilab',
+    email: 'bea.andilab@jmsu.edu.ph',
     role: 'participant',
     isCurrent: true,
   },
 };
 
+/** Offline fallback: find a seeded demo account by email address. */
+export function findDemoAccount(email: string): MockUser | null {
+  const needle = email.trim().toLowerCase();
+  return (
+    Object.values(DEMO_ACCOUNTS).find(
+      (account) => account.email.toLowerCase() === needle
+    ) ?? null
+  );
+}
+
 type DemoSessionContextValue = DemoSession & {
-  signIn: (role: UserRole) => void;
+  signIn: (user: MockUser) => void;
+  updateUser: (user: MockUser) => void;
   signOut: () => void;
 };
 
 export const DemoSessionContext = createContext<DemoSessionContextValue>({
   ...DEMO_SESSION_INITIAL,
   signIn: () => {},
+  updateUser: () => {},
   signOut: () => {},
 });
 

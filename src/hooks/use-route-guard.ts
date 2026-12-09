@@ -13,11 +13,11 @@ import { useDemoSession } from '@/context/demo-session';
  * This is a demonstration guard only, not a security boundary.
  */
 export function useRouteGuard(route: string) {
-  const { role } = useDemoSession();
+  const { role, user } = useDemoSession();
 
   useEffect(() => {
-    if (!canAccess(route, role)) {
+    if (!canAccess(route, role, user)) {
       router.replace(role ? '/dashboard' : '/login');
     }
-  }, [route, role]);
+  }, [route, role, user]);
 }

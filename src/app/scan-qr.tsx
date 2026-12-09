@@ -3,7 +3,7 @@ import { Colors, Radius } from '@/constants/theme';
 import { Feather } from '@expo/vector-icons';
 import { BlurTargetView } from 'expo-blur';
 import { router } from 'expo-router';
-import { useRef, useState } from 'react';
+import { type ComponentRef, useRef, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AuroraBackground } from '@/components/aurora-background';
 import { GlassSurface } from '@/components/glass-surface';
@@ -28,7 +28,7 @@ export default function ScanQrScreen() {
   useRouteGuard('/scan-qr');
   const { registrations, markAttended } = useRegistrations();
   const { user } = useDemoSession();
-  const blurTarget = useRef<View>(null);
+  const blurTarget = useRef<ComponentRef<typeof View>>(null);
   const { contentWidth, inset } = useResponsive();
 
   const [state, setState] = useState<ScanState>('idle');
@@ -55,7 +55,7 @@ export default function ScanQrScreen() {
     markAttended(scanned.qrCode);
     Alert.alert(
       'Attendance recorded',
-      `${scanned.name} has been marked present. (Prototype — in-memory only.)`
+      `${scanned.name} has been marked present.`
     );
     setScanned(null);
     setState('idle');
@@ -67,7 +67,7 @@ export default function ScanQrScreen() {
     if (!already) {
       Alert.alert(
         'Duplicate check-in blocked',
-        `${scanned.name} is already checked in. (Prototype — in-memory only.)`
+        `${scanned.name} is already checked in.`
       );
     }
   }

@@ -3,13 +3,14 @@ import { Colors, Radius } from '@/constants/theme';
 import { Feather } from '@expo/vector-icons';
 import { BlurTargetView } from 'expo-blur';
 import { router } from 'expo-router';
-import { useRef, useState } from 'react';
+import { type ComponentRef, useRef, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AuroraBackground } from '@/components/aurora-background';
 import { GlassSurface } from '@/components/glass-surface';
 import { PrimaryButton } from '@/components/primary-button';
 import { useEvents } from '@/context/events';
 import { useRegistrations } from '@/context/registrations';
+import { useDemoSession } from '@/context/demo-session';
 import { useResponsive } from '@/hooks/use-responsive';
 import { useRouteGuard } from '@/hooks/use-route-guard';
 import styles from '@/styles/attendance.styles';
@@ -19,10 +20,17 @@ import Animated,
 
 export default function AttendanceScreen() {
   useRouteGuard('/attendance');
-  const { events } = useEvents();
+  const { events: allEvents } = useEvents();
+  const { user, role } = useDemoSession();
   const { registrationsForEvent } = useRegistrations();
-  const blurTarget = useRef<View>(null);
+  const blurTarget = useRef<ComponentRef<typeof View>>(null);
   const { contentWidth, inset } = useResponsive();
+
+  // Event Organizers only see attendance for events they created.
+  const events =
+    role === 'organizer' && user
+      ? allEvents.filter((e) => e.organizerId === user.key)
+      : allEvents;
 
   const [eventKey, setEventKey] = useState(events[0]?.key ?? '');
   const registrations = registrationsForEvent(eventKey);

@@ -1,0 +1,13 @@
+Part three. The staff. I sign in as John with harvy.baje@jmsu.edu.ph and password eventflow123. This is the narrowest role in the system.
+
+This is the staff dashboard. Assigned events, one. Registrations, three. Checked in, three. And two hundred total seats. Staff only sees the events they are assigned to.
+
+This is the scanner, the tool staff use at the door. There is no camera in this build, but the flow is the same. I simulate a scan. The registration is verified. I mark the participant present, and attendance is recorded.
+
+Now the duplicate test. I scan the same participant again. The system blocks it. Duplicate check-in prevented.
+
+Attendance confirms it. The check-ins I just made are already reflected here. Registered, attended, and absent.
+
+Participants gives staff a read only list. Staff can verify, but cannot edit anyone's data.
+
+And log out clears the session. That is the staff pass.

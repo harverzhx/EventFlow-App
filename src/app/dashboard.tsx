@@ -4,7 +4,7 @@ import { Feather } from '@expo/vector-icons';
 import { BlurTargetView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { useRef } from 'react';
+import { type ComponentRef, useRef } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AnimatedPressable } from '@/components/animated-pressable';
 import { AuroraBackground } from '@/components/aurora-background';
@@ -27,17 +27,17 @@ export default function DashboardScreen() {
   const { user } = useDemoSession();
   const { events } = useEvents();
   const { registrations } = useRegistrations();
-  const blurTarget = useRef<View>(null);
+  const blurTarget = useRef<ComponentRef<typeof View>>(null);
   const { contentWidth, inset } = useResponsive();
 
   const activeRole = user?.role ?? 'participant';
   const displayName = user?.name.split(' ')[0] ?? 'there';
-  const QUICK_ACTIONS = quickActionsForRole(activeRole);
+  const QUICK_ACTIONS = quickActionsForRole(activeRole, user);
   const UPCOMING_EVENTS = events.slice(0, 3);
 
   const eventStats = computeEventStats(events, registrations);
 
-  /** Summary stats derived from live registration/check-in state (no backend). */
+  /** Summary stats derived from live registration/check-in state. */
   const stats: { key: string; label: string; value: number; icon: 'calendar' | 'users' | 'check-square' | 'grid' }[] = [
     { key: 'events', label: 'Total Events', value: events.length, icon: 'calendar' },
     {
@@ -145,7 +145,13 @@ export default function DashboardScreen() {
                 key={action.key}
                 style={styles.gridItem}
                 entering={FadeInDown.delay(180 + index * 70).duration(460)}
-                onPress={() => router.push(action.route)}>
+                onPress={() => {
+                  if (!action.route) {
+                    return;
+                  }
+                  router.push(action.route as any);
+                }}
+                >
                 <GlassSurface
                   style={styles.card}
                   borderRadius={Radius.lg}
@@ -155,7 +161,7 @@ export default function DashboardScreen() {
                   tintColor="rgba(255, 255, 255, 0.7)"
                   isInteractive>
                   <View style={styles.cardIcon}>
-                    <Feather name={action.icon} size={20} color={Colors.primary} />
+                    <Feather name={action.icon as any} size={20} color={Colors.primary} />
                   </View>
 
                   <Text style={styles.cardLabel}>{action.label}</Text>
@@ -180,7 +186,9 @@ export default function DashboardScreen() {
               <AnimatedPressable
                 key={event.key}
                 entering={FadeInDown.delay(680 + index * 70).duration(460)}
-                onPress={() => router.push('/events')}>
+                onPress={() =>
+                  router.push({ pathname: '/event-detail', params: { eventKey: event.key } })
+                }>
                 <GlassSurface
                   style={styles.eventRow}
                   borderRadius={Radius.lg}
@@ -191,7 +199,7 @@ export default function DashboardScreen() {
                   isInteractive>
                   <View style={styles.dateBadge}>
                     <Text style={styles.dateDay}>{event.day}</Text>
-                    <Text style={styles.dateMonth}>{event.month}</Text>
+                    <Text style={styles.dateMonth}>{event.month} {event.year}</Text>
                   </View>
 
                   <View style={styles.eventInfo}>

@@ -9,10 +9,11 @@ import {
   TextInput,
   View
 } from 'react-native';
-import { Radius } from '@/constants/theme';
+import { Colors, Radius } from '@/constants/theme';
+import { Feather } from '@expo/vector-icons';
 import { BlurTargetView } from 'expo-blur';
 import { router } from 'expo-router';
-import { useRef, useState } from 'react';
+import { type ComponentRef, useRef, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AuroraBackground } from '@/components/aurora-background';
 import { BrandLogo } from '@/components/brand-logo';
@@ -20,38 +21,28 @@ import { FormField } from '@/components/form-field';
 import { GlassSurface } from '@/components/glass-surface';
 import { LinkButton } from '@/components/link-button';
 import { PrimaryButton } from '@/components/primary-button';
-import { DEMO_ACCOUNTS, useDemoSession } from '@/context/demo-session';
-import type { UserRole } from '@/data/mock';
+import { DEMO_PASSWORD, findDemoAccount, useDemoSession } from '@/context/demo-session';
+import { api } from '@/lib/api';
 import styles from '@/styles/login.styles';
 
 import Animated,
   { FadeIn,
   FadeInDown } from 'react-native-reanimated';
 
-const DEMO_ROLES: { key: UserRole; label: string; caption: string }[] = [
-  { key: 'admin', label: 'Admin / Organizer', caption: 'Full event & user management' },
-  { key: 'staff', label: 'Staff / Assistant', caption: 'QR check-in & attendance' },
-  { key: 'participant', label: 'Participant / Attendee', caption: 'Register & own QR code' },
-];
-
 export default function LoginScreen() {
   const { signIn } = useDemoSession();
 
-  const [email, setEmail] = useState(DEMO_ACCOUNTS.admin.email);
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState<UserRole>('admin');
+  const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
-  const passwordRef = useRef<TextInput>(null);
-  const blurTarget = useRef<View>(null);
+  const [formError, setFormError] = useState('');
+  const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const blurTarget = useRef<ComponentRef<typeof View>>(null);
 
-  function selectRole(next: UserRole) {
-    setRole(next);
-    setErrors({});
-    // Pre-fill the demo account email so the prototype feels like a real sign-in.
-    setEmail(DEMO_ACCOUNTS[next].email);
-  }
+  async function handleLogin() {
+    if (loading) return;
 
-  function handleLogin() {
     const next: { email?: string; password?: string } = {};
 
     if (!email.trim()) {
@@ -62,13 +53,44 @@ export default function LoginScreen() {
     }
 
     setErrors(next);
+    setFormError('');
 
     if (next.email || next.password) {
       return;
     }
 
-    signIn(role);
-    router.replace('/dashboard');
+    setLoading(true);
+    const result = await api.login(email.trim(), password);
+
+    if (result) {
+      setLoading(false);
+      signIn(result.user);
+      router.replace('/dashboard');
+      return;
+    }
+
+    // Distinguish "wrong credentials" from "server unreachable" so the
+    // message tells the user what to actually do next.
+    const health = await api.health();
+    setLoading(false);
+
+    if (health) {
+      setFormError('Incorrect email or password. You can create an account with Sign Up.');
+      return;
+    }
+
+    // Offline fallback: the seeded demo accounts still work without the API
+    // so the presentation can run even if the backend is not started.
+    const demo = findDemoAccount(email);
+    if (demo && password === DEMO_PASSWORD) {
+      signIn(demo);
+      router.replace('/dashboard');
+      return;
+    }
+
+    setFormError(
+      'Cannot reach the EventFlow server. Start the backend, or use a demo account listed below.'
+    );
   }
 
   return (
@@ -100,35 +122,6 @@ export default function LoginScreen() {
               overlayColor="rgba(255, 255, 255, 0.76)"
               tintColor="rgba(255, 255, 255, 0.72)">
               <View style={styles.form}>
-                {/* Demo role selector — prototype only, not identity verification */}
-                <View style={styles.roleGroup}>
-                  <Text style={styles.roleLabel}>Demo role (prototype only)</Text>
-
-                  {DEMO_ROLES.map((option) => {
-                    const active = option.key === role;
-
-                    return (
-                      <Pressable
-                        key={option.key}
-                        accessibilityRole="radio"
-                        accessibilityState={{ checked: active }}
-                        accessibilityLabel={option.label}
-                        hitSlop={8}
-                        style={[styles.roleOption, active && styles.roleOptionActive]}
-                        onPress={() => selectRole(option.key)}>
-                        <View style={[styles.radioOuter, active && styles.radioOuterActive]}>
-                          {active ? <View style={styles.radioInner} /> : null}
-                        </View>
-
-                        <View style={styles.roleText}>
-                          <Text style={styles.roleName}>{option.label}</Text>
-                          <Text style={styles.roleCaption}>{option.caption}</Text>
-                        </View>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-
                 <FormField
                   label="Email / Username"
                   icon="mail"
@@ -137,6 +130,7 @@ export default function LoginScreen() {
                   onChangeText={(value) => {
                     setEmail(value);
                     setErrors((prev) => ({ ...prev, email: undefined }));
+                    setFormError('');
                   }}
                   autoCapitalize="none"
                   autoCorrect={false}
@@ -156,13 +150,16 @@ export default function LoginScreen() {
                   onChangeText={(value) => {
                     setPassword(value);
                     setErrors((prev) => ({ ...prev, password: undefined }));
+                    setFormError('');
                   }}
                   autoCapitalize="none"
                   autoComplete="current-password"
                   secureTextEntry
                   returnKeyType="go"
                   error={errors.password}
-                  onSubmitEditing={handleLogin}
+                  onSubmitEditing={() => {
+                    void handleLogin();
+                  }}
                 />
 
                 <Pressable
@@ -172,19 +169,38 @@ export default function LoginScreen() {
                   onPress={() =>
                     Alert.alert(
                       'Forgot password?',
-                      'This is a prototype with no backend, so password recovery is not available.'
+                      'Password recovery is handled by the event administrator. Contact the admin to reset your account password.'
                     )
                   }>
                   <Text style={styles.forgotLabel}>Forgot password?</Text>
                 </Pressable>
 
+                {formError ? (
+                  <View style={styles.formError}>
+                    <Feather name="alert-circle" size={15} color={Colors.danger} />
+                    <Text style={styles.formErrorText}>{formError}</Text>
+                  </View>
+                ) : null}
+
                 <PrimaryButton
-                  label="Login"
+                  label={loading ? 'Signing in...' : 'Login'}
                   icon="log-in"
-                  onPress={handleLogin}
+                  onPress={() => {
+                    void handleLogin();
+                  }}
                 />
               </View>
             </GlassSurface>
+          </Animated.View>
+
+          <Animated.View entering={FadeInDown.delay(200).duration(520)} style={styles.demoHint}>
+            <Feather name="info" size={15} color={Colors.primary} />
+            <Text style={styles.demoHintText}>
+              <Text style={styles.demoHintStrong}>Demo account: </Text>
+              dave.magsayo@jmsu.edu.ph (admin), marian.muit@jmsu.edu.ph (organizer),
+              harvy.baje@jmsu.edu.ph (staff), bea.andilab@jmsu.edu.ph (participant). Password:{' '}
+              <Text style={styles.demoHintStrong}>{DEMO_PASSWORD}</Text>.
+            </Text>
           </Animated.View>
 
           <Animated.View entering={FadeInDown.delay(240).duration(520)} style={styles.footer}>

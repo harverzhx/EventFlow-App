@@ -61,7 +61,13 @@ const styles = StyleSheet.create({
     padding: Spacing.four,
   },
   form: {
-    gap: Spacing.three,
+    gap: Spacing.five,
+  },
+  pickerPressable: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: Spacing.one,
   },
   multiline: {
     height: 84,

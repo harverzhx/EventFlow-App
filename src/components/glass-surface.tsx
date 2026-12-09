@@ -2,7 +2,7 @@ import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'reac
 import { Radius } from '@/constants/theme';
 import { BlurView } from 'expo-blur';
 import { GlassView, isGlassEffectAPIAvailable } from 'expo-glass-effect';
-import { ReactNode, RefObject } from 'react';
+import { type ComponentRef, ReactNode, RefObject } from 'react';
 import styles from '@/styles/glass-surface.styles';
 
 const supportsLiquidGlass = Platform.OS === 'ios' && isGlassEffectAPIAvailable();
@@ -19,7 +19,7 @@ type GlassSurfaceProps = {
   glassStyle?: 'clear' | 'regular';
   isInteractive?: boolean;
   /** Android needs a BlurTargetView ref for the blur to render. */
-  blurTarget?: RefObject<View | null>;
+  blurTarget?: RefObject<ComponentRef<typeof View> | null>;
 };
 
 export function GlassSurface({

@@ -1,0 +1,29 @@
+Good morning. This is EventFlow, our event registration and attendance management system. Everything runs from one login screen. There are four roles, and the account I use decides what I can do. I will sign in as the admin with dave.magsayo@jmsu.edu.ph and password eventflow123.
+
+This is the admin dashboard. There are four numbers at the top. Six total events. Six registrations. Three already attended. And five hundred and seventy total seats. These are live numbers, computed from the same data I am about to change.
+
+I will create an event. Title, Foundation Day 2026. For the date and time, I do not type anything. I tap the date field and pick 20 December 2026 from the calendar. Then I set the start time at 8 AM and the end time at 5 PM with the time picker. Venue, the JRMSU Gym. Capacity, 150. Category, Barangay Events. Deadline, 18 December, also picked from the calendar. Now I save. The app confirms, and the event is already on the list. No reload, and the event is saved to the database.
+
+This is the events list. Six events, plus the one I just added. Each card shows the date, the venue, the category, and how many seats are taken. I will open mine.
+
+This is the event detail. The organizer, the schedule, and the seat bar. Zero of one hundred and fifty seats filled, because it is brand new.
+
+I can edit it. I will change the capacity from one hundred and fifty to two hundred, and save. The change follows the event everywhere in the app.
+
+Delete always asks first. I am removing the test event I just created, so the sample data stays clean for the next roles.
+
+Participants, per event. I will open Tech Seminar. Three registered, three approved, and three already marked present.
+
+Attendance is the same data from the other side. Registered, attended, and absent.
+
+Now the scanner. There is no camera in this build, but the flow is real. I simulate a scan. The registration is verified with the name, the QR code, and the event. I mark the participant present, and attendance is recorded. If I scan the same person twice, the system blocks it. Duplicate check-in prevented.
+
+Reports show registration and attendance per event, plus the overall attendance rate. I generate a report. The export is still a preview in this build.
+
+User management lists the accounts and their roles, with a badge on whoever is signed in. I can edit a name, email, or role, and the change is saved to the database.
+
+Assign staff. I choose the event, type a name, pick the duty: judge, emcee, coordinator, or assistant. Then I add, and save. The assignment is written onto that event.
+
+Assignment details is the read only view. The event, the organizer, and everyone assigned.
+
+Finally, profile. I can edit my details here, and log out clears the session. That is the admin side: every screen in the app, from one role.

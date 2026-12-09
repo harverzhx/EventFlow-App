@@ -3,7 +3,7 @@ import { Colors, Radius } from '@/constants/theme';
 import { Feather } from '@expo/vector-icons';
 import { BlurTargetView } from 'expo-blur';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useRef } from 'react';
+import { type ComponentRef, useRef } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AuroraBackground } from '@/components/aurora-background';
 import { GlassSurface } from '@/components/glass-surface';
@@ -11,6 +11,7 @@ import { PrimaryButton } from '@/components/primary-button';
 import { useEvents } from '@/context/events';
 import { useRegistrations } from '@/context/registrations';
 import { useDemoSession } from '@/context/demo-session';
+import { canEditEvent } from '@/constants/permissions';
 import { useResponsive } from '@/hooks/use-responsive';
 import { useRouteGuard } from '@/hooks/use-route-guard';
 import { computeEventStats } from '@/utils/event-stats';
@@ -25,7 +26,7 @@ export default function EventDetailScreen() {
   const { events, getEvent, deleteEvent } = useEvents();
   const { register, isRegistered, registrations } = useRegistrations();
   const { role, user } = useDemoSession();
-  const blurTarget = useRef<View>(null);
+  const blurTarget = useRef<ComponentRef<typeof View>>(null);
   const { contentWidth, inset } = useResponsive();
 
   const event = eventKey ? getEvent(eventKey) : undefined;
@@ -49,6 +50,7 @@ export default function EventDetailScreen() {
   const eventStat = eventStats.get(event.key) ?? { registered: 0, attended: 0 };
 
   const isAdmin = role === 'admin';
+  const canEdit = user ? canEditEvent(user, event) : false;
   const seatsLeft = Math.max(event.capacity - eventStat.registered, 0);
   const registeredPct = Math.min(
     Math.round((eventStat.registered / Math.max(event.capacity, 1)) * 100),
@@ -60,7 +62,7 @@ export default function EventDetailScreen() {
   function handleDelete() {
     Alert.alert(
       'Delete event?',
-      `"${event?.title}" will be removed. This is a prototype — nothing is permanently saved.`,
+      `"${event?.title}" will be removed from the event list and the database.`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -90,7 +92,7 @@ export default function EventDetailScreen() {
     register(user.key, event.key, user.name);
     Alert.alert(
       'Registered',
-      `You are registered for "${event.title}". Your QR code is ready. (Prototype — in-memory only.)`
+      `You are registered for "${event.title}". Your QR code is ready.`
     );
   }
 
@@ -135,7 +137,7 @@ export default function EventDetailScreen() {
               <View style={styles.heroRow}>
                 <View style={styles.dateBadge}>
                   <Text style={styles.dateDay}>{event.day}</Text>
-                  <Text style={styles.dateMonth}>{event.month}</Text>
+                  <Text style={styles.dateMonth}>{event.month} {event.year}</Text>
                 </View>
 
                 <View style={styles.heroInfo}>
@@ -150,6 +152,18 @@ export default function EventDetailScreen() {
                   <View style={styles.metaRow}>
                     <Feather name="user" size={15} color={Colors.primary} />
                     <Text style={styles.metaText}>Organizer: {event.organizer}</Text>
+                  </View>
+                  <View style={styles.metaRow}>
+                    <Feather name="tag" size={15} color={Colors.primary} />
+                    <Text style={styles.metaText}>{event.category}</Text>
+                  </View>
+                  <View style={styles.metaRow}>
+                    <Feather name="clock" size={15} color={Colors.primary} />
+                    <Text style={styles.metaText}>Registration deadline: {event.registrationDeadline}</Text>
+                  </View>
+                  <View style={styles.metaRow}>
+                    <Feather name="check-circle" size={15} color={Colors.primary} />
+                    <Text style={styles.metaText}>Status: {event.status}</Text>
                   </View>
                 </View>
               </View>
@@ -206,7 +220,7 @@ export default function EventDetailScreen() {
 
           {/* Actions: role-aware */}
           <Animated.View entering={FadeInDown.delay(320).duration(480)} style={styles.actions}>
-            {isAdmin ? (
+            {isAdmin || canEdit ? (
               <>
                 <PrimaryButton
                   label="Edit Event"
@@ -214,8 +228,15 @@ export default function EventDetailScreen() {
                   onPress={() => router.push({ pathname: '/edit-event', params: { eventKey: event.key } })}
                 />
                 <PrimaryButton label="Delete Event" icon="trash-2" variant="danger" onPress={handleDelete} />
+                <PrimaryButton
+                  label="Assign Staff"
+                  icon="users"
+                  onPress={() =>
+                    router.push({ pathname: '/assign-staff', params: { eventKey: event.key } })
+                  }
+                />
               </>
-            ) : role === 'participant' ? (
+            ) : role === 'participant' || (user?.role === 'organizer') ? (
               <PrimaryButton
                 label={alreadyRegistered ? 'Already Registered — View QR' : 'Register for this Event'}
                 icon={alreadyRegistered ? 'grid' : 'edit-3'}

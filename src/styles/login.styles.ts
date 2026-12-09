@@ -40,66 +40,37 @@ const styles = StyleSheet.create({
   form: {
     gap: Spacing.four,
   },
-  roleLabel: {
-    fontFamily: Fonts.sans,
-    fontSize: FontSize.xs,
-    lineHeight: 18,
-    fontWeight: '700',
-    letterSpacing: 0.4,
-    textTransform: 'uppercase',
-    color: Colors.textMuted,
-  },
-  roleGroup: {
-    gap: Spacing.two,
-  },
-  roleOption: {
+  formError: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.three,
-    padding: Spacing.three,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.surface,
+    alignItems: 'flex-start',
+    gap: Spacing.two,
+    padding: Spacing.two,
+    borderRadius: 12,
+    backgroundColor: 'rgba(220, 38, 38, 0.08)',
   },
-  roleOptionActive: {
-    borderColor: Colors.primary,
-    backgroundColor: Colors.primaryTint,
-  },
-  radioOuter: {
-    width: 20,
-    height: 20,
-    borderRadius: 999,
-    borderWidth: 2,
-    borderColor: Colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  radioOuterActive: {
-    borderColor: Colors.primary,
-  },
-  radioInner: {
-    width: 10,
-    height: 10,
-    borderRadius: 999,
-    backgroundColor: Colors.primary,
-  },
-  roleText: {
+  formErrorText: {
     flex: 1,
-    gap: 2,
-  },
-  roleName: {
-    fontFamily: Fonts.sans,
-    fontSize: FontSize.md,
-    lineHeight: 22,
-    fontWeight: '600',
-    color: Colors.navy,
-  },
-  roleCaption: {
     fontFamily: Fonts.sans,
     fontSize: FontSize.sm,
     lineHeight: 20,
+    color: Colors.danger,
+  },
+  demoHint: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: Spacing.two,
+    paddingHorizontal: Spacing.four,
+  },
+  demoHintText: {
+    flex: 1,
+    fontFamily: Fonts.sans,
+    fontSize: FontSize.xs,
+    lineHeight: 18,
     color: Colors.textMuted,
+  },
+  demoHintStrong: {
+    fontWeight: '700',
+    color: Colors.navy,
   },
   forgot: {
     alignSelf: 'flex-end',

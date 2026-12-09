@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
     padding: Spacing.three,
   },
   dateBadge: {
-    width: 48,
+    width: 64,
     height: 48,
     borderRadius: Radius.md,
     alignItems: 'center',
@@ -209,6 +209,26 @@ const styles = StyleSheet.create({
   },
   spacer: {
     height: 120,
+  },
+  emptyCard: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.two,
+    paddingVertical: Spacing.six,
+  },
+  emptyTitle: {
+    fontFamily: Fonts.sans,
+    fontSize: FontSize.lg,
+    lineHeight: 26,
+    fontWeight: '700',
+    color: Colors.navy,
+  },
+  emptyText: {
+    fontFamily: Fonts.sans,
+    fontSize: FontSize.sm,
+    lineHeight: 20,
+    color: Colors.textMuted,
+    textAlign: 'center',
   },
 });
 

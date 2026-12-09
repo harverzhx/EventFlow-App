@@ -3,7 +3,7 @@ import { Colors, Radius } from '@/constants/theme';
 import { Feather } from '@expo/vector-icons';
 import { BlurTargetView } from 'expo-blur';
 import { router } from 'expo-router';
-import { useRef, useState } from 'react';
+import { type ComponentRef, useRef, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AuroraBackground } from '@/components/aurora-background';
 import { BottomNav } from '@/components/bottom-nav';
@@ -14,35 +14,49 @@ import { useDemoSession } from '@/context/demo-session';
 import { ROLE_LABEL } from '@/data/mock';
 import { useResponsive } from '@/hooks/use-responsive';
 import { useRouteGuard } from '@/hooks/use-route-guard';
+import { api } from '@/lib/api';
 import styles from '@/styles/profile.styles';
 
 import Animated,
   { FadeInDown } from 'react-native-reanimated';
 
 type UserInfo = {
-  name: string;
+  firstName: string;
+  middleName: string;
+  lastName: string;
   email: string;
   role: string;
   phone: string;
   location: string;
 };
 
-const FIELDS = [
-  { key: 'name', label: 'Full Name', icon: 'user', placeholder: 'Your full name' },
+/** Fields that can be edited and persisted through the API. */
+const EDIT_FIELDS = [
+  { key: 'firstName', label: 'First Name', icon: 'user', placeholder: 'Juan' },
+  { key: 'middleName', label: 'Middle Name (optional)', icon: 'user', placeholder: 'Santos' },
+  { key: 'lastName', label: 'Last Name', icon: 'user', placeholder: 'Dela Cruz' },
   { key: 'email', label: 'Email', icon: 'mail', placeholder: 'you@example.com' },
-  { key: 'role', label: 'Role', icon: 'briefcase', placeholder: 'Your role' },
-  { key: 'phone', label: 'Phone', icon: 'phone', placeholder: '+63 ...' },
-  { key: 'location', label: 'Location', icon: 'map-pin', placeholder: 'City, Country' },
+] as const;
+
+/** Read-only summary rows. */
+const VIEW_FIELDS = [
+  { key: 'fullName', label: 'Full Name', icon: 'user' },
+  { key: 'email', label: 'Email', icon: 'mail' },
+  { key: 'role', label: 'Role', icon: 'briefcase' },
+  { key: 'phone', label: 'Phone', icon: 'phone' },
+  { key: 'location', label: 'Location', icon: 'map-pin' },
 ] as const;
 
 export default function ProfileScreen() {
   useRouteGuard('/profile');
-  const { user, signOut } = useDemoSession();
-  const blurTarget = useRef<View>(null);
+  const { user, signOut, updateUser } = useDemoSession();
+  const blurTarget = useRef<ComponentRef<typeof View>>(null);
   const { contentWidth, inset } = useResponsive();
 
   const INITIAL_INFO: UserInfo = {
-    name: user?.name ?? 'Guest',
+    firstName: user?.firstName ?? user?.name?.split(' ')[0] ?? '',
+    middleName: user?.middleName ?? '',
+    lastName: user?.lastName ?? user?.name?.split(' ').slice(-1)[0] ?? '',
     email: user?.email ?? '',
     role: user ? ROLE_LABEL[user.role] : 'Not signed in',
     phone: '+63 917 123 4567',
@@ -52,6 +66,20 @@ export default function ProfileScreen() {
   const [info, setInfo] = useState<UserInfo>(INITIAL_INFO);
   const [draft, setDraft] = useState<UserInfo>(INITIAL_INFO);
   const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  const fullName = [info.firstName, info.middleName, info.lastName]
+    .filter((part) => part && part.trim())
+    .join(' ')
+    .trim();
+
+  const view = {
+    fullName: fullName || 'Guest',
+    email: info.email,
+    role: info.role,
+    phone: info.phone,
+    location: info.location,
+  };
 
   function startEdit() {
     setDraft(info);
@@ -63,8 +91,59 @@ export default function ProfileScreen() {
     setEditing(false);
   }
 
-  function saveEdit() {
-    setInfo(draft);
+  async function saveEdit() {
+    if (saving) return;
+
+    if (draft.firstName.trim().length < 2) {
+      Alert.alert('Check your details', 'First name must be at least 2 characters.');
+      return;
+    }
+    if (draft.lastName.trim().length < 2) {
+      Alert.alert('Check your details', 'Last name must be at least 2 characters.');
+      return;
+    }
+    if (!draft.email.trim()) {
+      Alert.alert('Check your details', 'Email is required.');
+      return;
+    }
+
+    if (!user) {
+      setInfo(draft);
+      setEditing(false);
+      return;
+    }
+
+    setSaving(true);
+    const updated = await api.updateUser(user.key, {
+      firstName: draft.firstName.trim(),
+      middleName: draft.middleName.trim(),
+      lastName: draft.lastName.trim(),
+      email: draft.email.trim(),
+    });
+    setSaving(false);
+
+    if (!updated) {
+      Alert.alert(
+        'Server not running',
+        'Your changes were not saved because the EventFlow server is unreachable.'
+      );
+      return;
+    }
+
+    updateUser(updated);
+
+    const next: UserInfo = {
+      firstName: updated.firstName ?? '',
+      middleName: updated.middleName ?? '',
+      lastName: updated.lastName ?? '',
+      email: updated.email,
+      role: ROLE_LABEL[updated.role],
+      phone: info.phone,
+      location: info.location,
+    };
+
+    setInfo(next);
+    setDraft(next);
     setEditing(false);
     Alert.alert('Saved', 'Your profile information has been updated.');
   }
@@ -122,7 +201,7 @@ export default function ProfileScreen() {
               tintColor="rgba(255, 255, 255, 0.72)">
               <View style={styles.avatarLarge}>
                 <Text style={styles.avatarInitials}>
-                  {info.name
+                  {view.fullName
                     .split(' ')
                     .map((part) => part[0])
                     .slice(0, 2)
@@ -133,7 +212,7 @@ export default function ProfileScreen() {
 
               <View style={styles.identityText}>
                 <Text style={styles.identityName} numberOfLines={1}>
-                  {info.name}
+                  {view.fullName}
                 </Text>
                 <Text style={styles.identityRole} numberOfLines={1}>
                   {info.role}
@@ -153,7 +232,7 @@ export default function ProfileScreen() {
               tintColor="rgba(255, 255, 255, 0.72)">
               {editing ? (
                 <View style={styles.editForm}>
-                  {FIELDS.map((field) => (
+                  {EDIT_FIELDS.map((field) => (
                     <FormField
                       key={field.key}
                       label={field.label}
@@ -171,7 +250,7 @@ export default function ProfileScreen() {
                 </View>
               ) : (
                 <View style={styles.readForm}>
-                  {FIELDS.map((field, index) => (
+                  {VIEW_FIELDS.map((field, index) => (
                     <View
                       key={field.key}
                       style={[styles.detailRow, index === 0 && styles.detailRowFirst]}>
@@ -182,7 +261,7 @@ export default function ProfileScreen() {
                       <View style={styles.detailText}>
                         <Text style={styles.detailLabel}>{field.label}</Text>
                         <Text style={styles.detailValue} numberOfLines={1}>
-                          {info[field.key]}
+                          {view[field.key]}
                         </Text>
                       </View>
                     </View>
@@ -195,7 +274,11 @@ export default function ProfileScreen() {
           {/* Save action (edit mode only) */}
           {editing ? (
             <Animated.View entering={FadeInDown.delay(240).duration(440)} style={styles.actions}>
-              <PrimaryButton label="Save Changes" icon="check" onPress={saveEdit} />
+              <PrimaryButton
+                label={saving ? 'Saving...' : 'Save Changes'}
+                icon="check"
+                onPress={saveEdit}
+              />
             </Animated.View>
           ) : null}
 

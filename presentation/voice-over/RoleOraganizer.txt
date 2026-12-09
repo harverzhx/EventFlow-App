@@ -1,0 +1,11 @@
+Next, the event organizer. Same application, narrower permissions. I sign in as Marian with marian.muit@jmsu.edu.ph and password eventflow123.
+
+This is her dashboard, and it only covers her own events. One event. Zero registrations. Zero attended. And one hundred and twenty total seats. She sees her own scope, not the whole system.
+
+She can create an event too. Title, Org Test. The date and time come from pickers, not typing: 22 December 2026, from 1 PM to 3 PM. Venue, Room 201. Capacity, 50. Save. The event belongs to her, so it appears inside her scope.
+
+Here is the difference. I open Tech Seminar, an event she does not own. There is no Edit, and there is no delete. She can view it, and she can still register as an attendee, but she cannot change it.
+
+On her own event, Hackathon Night, she can assign staff. I type a name, choose the duty, Emcee, add the person, and save. The assignment is written onto her event.
+
+And log out clears the session. That is the organizer pass.

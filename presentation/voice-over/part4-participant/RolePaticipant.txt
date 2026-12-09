@@ -1,0 +1,15 @@
+Finally, the participant. I sign in as Bea with bea.andilab@jmsu.edu.ph and password eventflow123, and this is the experience a participant actually gets.
+
+This is his dashboard. Four events available to join, plus his own registrations and his own check-ins.
+
+I open an event from the list. Same event detail as before, but the only action available to him is Register. No edit, and no delete.
+
+One tap, and the registration is complete. The QR code is generated for him immediately.
+
+If I try to register a second time, it is refused. Duplicate registration prevention.
+
+This is his QR code, the one staff scan at the door. The pattern is generated from his registration; scanning is simulated because this build has no camera.
+
+My registrations shows everything he joined, with the status of each one.
+
+And log out returns us to the login screen where we started. That is EventFlow: four roles, twenty two screens, and one design system.

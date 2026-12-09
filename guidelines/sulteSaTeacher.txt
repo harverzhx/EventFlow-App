@@ -11,10 +11,16 @@ Background / Problem
 Objectives
 Target Users
 Main Features
+Good luck, everyone!
 UI / Screen Overview (with brief descriptions)
 Conclusion
 3. Application Demonstration
 4. Q&A / Defense
 
 Please review the 100-point Midterm Project Rubric for the grading criteria. Make sure your application, presentation, and demonstration are properly prepared before your scheduled presentation.  
-Good luck, everyone!
+
+
+Organizer Dashboard
+Staff Dashboard
+Participant Dashboard
+Assign Staff
