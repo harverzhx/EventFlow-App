@@ -41,3 +41,13 @@ example
 # generated native folders
 /ios
 /android
+
+# local backend database
+server/data/
+
+# Word lock files
+~$*
+
+# local working files
+.shots/
+.voice/
